@@ -17,25 +17,44 @@ const ensureValidDnsServers = () => {
   }
 };
 
+let connectionPromise = null;
+
 /**
  * Connect to MongoDB using the MONGO_URI environment variable.
- * Exits the process with a non-zero code if connection fails.
+ * Reuses an existing connection or in-flight promise (safe for serverless).
+ * Exits the process with a non-zero code when exitOnFailure is true.
  */
-const connectDB = async () => {
+const connectDB = async ({ exitOnFailure = true } = {}) => {
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
+  }
+
   const uri = process.env.MONGO_URI;
   if (!uri) {
-    console.error('MongoDB connection error: MONGO_URI is not defined in .env');
-    process.exit(1);
+    const err = new Error('MONGO_URI is not defined in environment variables');
+    console.error(`MongoDB connection error: ${err.message}`);
+    if (exitOnFailure) {
+      process.exit(1);
+    }
+    throw err;
   }
 
   ensureValidDnsServers();
 
   try {
-    const conn = await mongoose.connect(uri);
+    if (!connectionPromise) {
+      connectionPromise = mongoose.connect(uri);
+    }
+    const conn = await connectionPromise;
     console.log(`MongoDB connected: ${conn.connection.host}/${conn.connection.name}`);
+    return conn;
   } catch (err) {
+    connectionPromise = null;
     console.error(`MongoDB connection failed: ${err.message}`);
-    process.exit(1);
+    if (exitOnFailure) {
+      process.exit(1);
+    }
+    throw err;
   }
 };
 
