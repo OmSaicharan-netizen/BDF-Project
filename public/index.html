@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delivery Route Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Floating Toasts -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Sign In Screen (Split Editorial Layout) -->
+  <section id="authView" class="auth-split">
+    <aside class="auth-showcase" aria-hidden="true">
+      <div class="showcase-content">
+        <div class="showcase-brand">
+          <div class="brand-glyph dark">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="6" cy="19" r="3" />
+              <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" />
+              <circle cx="18" cy="5" r="3" />
+            </svg>
+          </div>
+          <span>Delivery Route Planner</span>
+        </div>
+
+        <div class="showcase-hero">
+          <h2>Precision dispatch for modern fleets.</h2>
+          <p>Coordinate pickups, monitor daily rider capacity, and keep every delivery milestone accountable in one calm workspace.</p>
+
+          <svg class="route-illustration" viewBox="0 0 420 156" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0.5" y="0.5" width="419" height="155" rx="14" fill="#fafbfc" stroke="#e2e8f0" />
+            <path d="M44 106 C 102 106, 118 46, 178 46 C 234 46, 250 96, 308 96 C 344 96, 356 54, 378 54" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 5" />
+            <path d="M44 106 C 102 106, 118 46, 178 46 C 208 46, 226 62, 244 74" stroke="#111827" stroke-width="2.5" stroke-linecap="round" />
+            <circle cx="44" cy="106" r="10" fill="rgba(17,24,39,0.08)" />
+            <circle cx="44" cy="106" r="4.5" fill="#111827" />
+            <circle cx="178" cy="46" r="5" fill="#ffffff" stroke="#111827" stroke-width="2" />
+            <circle cx="308" cy="96" r="5" fill="#ffffff" stroke="#64748b" stroke-width="2" />
+            <circle cx="378" cy="54" r="10" fill="rgba(16,185,129,0.14)" />
+            <circle cx="378" cy="54" r="4.5" fill="#10b981" />
+            <text x="44" y="132" fill="#64748b" font-size="10" text-anchor="middle" font-family="Inter, sans-serif">DEPOT</text>
+            <text x="178" y="30" fill="#0f172a" font-size="10" text-anchor="middle" font-family="Inter, sans-serif">HUB 02</text>
+            <text x="308" y="122" fill="#64748b" font-size="10" text-anchor="middle" font-family="Inter, sans-serif">ZONE 04</text>
+            <text x="378" y="34" fill="#047857" font-size="10" text-anchor="middle" font-family="Inter, sans-serif">DROP</text>
+          </svg>
+        </div>
+
+        <ul class="showcase-rules">
+          <li>
+            <span class="rule-dot"></span>
+            <div>
+              <strong>Role-Based Dispatch</strong>
+              <span>Only dispatchers assign, modify, or manage fleet routes.</span>
+            </div>
+          </li>
+          <li>
+            <span class="rule-dot"></span>
+            <div>
+              <strong>10 Routes / Day Guardrail</strong>
+              <span>Automatic UTC-day cap prevents rider overload.</span>
+            </div>
+          </li>
+          <li>
+            <span class="rule-dot"></span>
+            <div>
+              <strong>Delivered Order Rule</strong>
+              <span>Completed deliveries show who delivered them. User cannot remove or reassign the rider.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </aside>
+
+    <div class="auth-panel">
+      <div class="auth-form-wrap">
+        <div class="mobile-auth-brand">
+          <div class="brand-glyph dark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="6" cy="19" r="3" />
+              <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" />
+              <circle cx="18" cy="5" r="3" />
+            </svg>
+          </div>
+          <span>Delivery Route Planner</span>
+        </div>
+
+        <div class="auth-heading">
+          <h1 id="authHeadingTitle">Sign in</h1>
+          <p id="authHeadingSubtitle">Enter your credentials to access the dispatch workspace.</p>
+        </div>
+
+        <div class="segmented auth-mode-switch" role="tablist" aria-label="Authentication mode">
+          <button id="showLoginTab" class="seg-btn active" type="button" role="tab" aria-selected="true">Sign in</button>
+          <button id="showRegisterTab" class="seg-btn" type="button" role="tab" aria-selected="false">Create account</button>
+        </div>
+
+        <form id="loginForm" class="form-stack">
+          <div class="field">
+            <label for="loginEmail">Work email</label>
+            <div class="input-with-icon">
+              <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="16" x="2" y="4" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+              <input id="loginEmail" type="email" placeholder="name@company.com" required autocomplete="email" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="loginPassword">Password</label>
+            <div class="input-with-icon">
+              <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              <input id="loginPassword" type="password" placeholder="Enter your password" required autocomplete="current-password" />
+              <button id="togglePasswordBtn" class="input-trailing-btn" type="button" aria-label="Show password" title="Show password">
+                <svg id="eyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button id="loginSubmitBtn" class="btn btn-primary btn-full btn-lg" type="submit">
+            <span>Sign in</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </button>
+
+          <div class="demo-switcher">
+            <div class="divider-label"><span>Quick-fill demo account</span></div>
+            <div class="demo-btn-row">
+              <button id="fillDispatcherBtn" class="demo-pill" type="button">
+                <span class="demo-pill-role">Dispatcher</span>
+                <span class="demo-pill-sub">Full access</span>
+              </button>
+              <button id="fillRiderBtn" class="demo-pill" type="button">
+                <span class="demo-pill-role">Rider</span>
+                <span class="demo-pill-sub">Read-only view</span>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <form id="registerForm" class="form-stack hidden">
+          <div class="field">
+            <label for="regName">Full name</label>
+            <input id="regName" type="text" placeholder="Alex Morgan" required autocomplete="name" />
+          </div>
+
+          <div class="field">
+            <label for="regEmail">Work email</label>
+            <input id="regEmail" type="email" placeholder="name@company.com" required autocomplete="email" />
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="regPassword">Password</label>
+              <input id="regPassword" type="password" minlength="6" placeholder="Min 6 chars" required autocomplete="new-password" />
+            </div>
+            <div class="field">
+              <label for="regRole">Role</label>
+              <div class="select-wrap full">
+                <select id="regRole">
+                  <option value="rider">Rider</option>
+                  <option value="dispatcher">Dispatcher</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label id="regPasskeyLabel" for="regPasskey">Rider passkey</label>
+            <div class="input-with-icon">
+              <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="7.5" cy="15.5" r="5.5" />
+                <path d="m21 2-9.6 9.6" />
+                <path d="m15.5 7.5 3 3L22 7l-3-3" />
+              </svg>
+              <input id="regPasskey" type="password" placeholder="Enter role passkey" required autocomplete="off" />
+              <button id="togglePasskeyBtn" class="input-trailing-btn" type="button" aria-label="Show passkey" title="Show passkey">
+                <svg id="passkeyEyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+            <span id="regPasskeyHint" class="field-hint">Required to register a Rider account. Ask your administrator for the role passkey.</span>
+          </div>
+
+          <button id="registerSubmitBtn" class="btn btn-primary btn-full btn-lg" type="submit">
+            <span>Create account</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Authenticated Application Shell -->
+  <div id="appView" class="app-layout hidden">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand-lockup">
+          <div class="brand-glyph dark sm">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="6" cy="19" r="3" />
+              <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" />
+              <circle cx="18" cy="5" r="3" />
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <span class="brand-title">Delivery Route Planner</span>
+            <span class="brand-tag">Operations</span>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Primary Navigation">
+          <button class="nav-item active" data-view="deliveries" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
+              <path d="M15 18H9" />
+              <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
+              <circle cx="17" cy="18" r="2" />
+              <circle cx="7" cy="18" r="2" />
+            </svg>
+            <span class="nav-label">Deliveries</span>
+            <span id="navCountDeliveries" class="nav-count">0</span>
+          </button>
+
+          <button class="nav-item" data-view="riders" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            <span class="nav-label">Riders</span>
+            <span id="navCountRiders" class="nav-count">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="session-card">
+          <div id="userAvatar" class="avatar avatar-ink">AD</div>
+          <div class="session-info">
+            <span id="userNameText" class="session-name"></span>
+            <span id="userRoleBadge" class="session-role"></span>
+          </div>
+          <button id="logoutBtn" class="icon-btn" type="button" title="Sign out" aria-label="Sign out">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" x2="9" y1="12" y2="12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="mobile-nav-pills">
+            <button class="mobile-tab active" data-view="deliveries" type="button">Deliveries</button>
+            <button class="mobile-tab" data-view="riders" type="button">Riders</button>
+          </div>
+          <div class="topbar-title-group">
+            <h1 id="pageTitle">Deliveries</h1>
+            <p id="pageSubtitle" class="topbar-subtitle">Manage orders, schedule dates, and assign riders to routes.</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="refreshBtn" class="btn btn-ghost" type="button" title="Refresh data">
+            <svg id="refreshIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+            <span class="hide-xs">Refresh</span>
+          </button>
+
+          <button id="openNewDeliveryBtn" class="btn btn-primary dispatcher-only" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="M12 5v14" />
+            </svg>
+            <span>New Delivery</span>
+          </button>
+
+          <button id="openNewRiderBtn" class="btn btn-primary dispatcher-only hidden" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="M12 5v14" />
+            </svg>
+            <span>Add Rider</span>
+          </button>
+
+          <button id="mobileLogoutBtn" class="icon-btn mobile-only" type="button" title="Sign out" aria-label="Sign out">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" x2="9" y1="12" y2="12" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- Deliveries View -->
+        <section id="view-deliveries">
+          <div class="kpi-strip">
+            <button class="kpi-card" id="statCardTotal" type="button">
+              <div class="kpi-head">
+                <span class="kpi-label">Total Orders</span>
+                <span class="kpi-icon neutral">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m7.5 4.27 9 5.15" />
+                    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                    <path d="m3.3 7 8.7 5 8.7-5" />
+                    <path d="M12 22V12" />
+                  </svg>
+                </span>
+              </div>
+              <strong id="statTotal" class="kpi-value">0</strong>
+              <span class="kpi-foot">All scheduled routes</span>
+            </button>
+
+            <button class="kpi-card" id="statCardPending" type="button">
+              <div class="kpi-head">
+                <span class="kpi-label">Pending</span>
+                <span class="kpi-icon amber">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                </span>
+              </div>
+              <strong id="statPending" class="kpi-value">0</strong>
+              <span class="kpi-foot">Awaiting assignment</span>
+            </button>
+
+            <button class="kpi-card" id="statCardAssigned" type="button" title="Filter assigned deliveries">
+              <div class="kpi-head">
+                <span class="kpi-label">Assigned</span>
+                <span class="kpi-icon cobalt">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="6" cy="19" r="3" />
+                    <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" />
+                    <circle cx="18" cy="5" r="3" />
+                  </svg>
+                </span>
+              </div>
+              <strong id="statAssigned" class="kpi-value accent">0</strong>
+              <span class="kpi-foot">Assigned to riders</span>
+            </button>
+
+            <button class="kpi-card" id="statCardDelivered" type="button">
+              <div class="kpi-head">
+                <span class="kpi-label">Delivered</span>
+                <span class="kpi-icon emerald">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                    <path d="m9 11 3 3L22 4" />
+                  </svg>
+                </span>
+              </div>
+              <strong id="statDelivered" class="kpi-value">0</strong>
+              <span class="kpi-foot">Completed deliveries</span>
+            </button>
+          </div>
+
+          <!-- Deliveries Surface Card -->
+          <div class="surface-card">
+            <div class="table-toolbar">
+              <div class="search-field">
+                <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+                <input id="searchInput" type="search" placeholder="Search pickup or drop address..." autocomplete="off" />
+              </div>
+
+              <div class="toolbar-right">
+                <button id="activeRiderChip" class="filter-chip hidden" type="button" title="Clear rider filter">
+                  <span id="activeRiderChipLabel"></span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                  </svg>
+                </button>
+
+                <div class="segmented" role="group" aria-label="Filter by status">
+                  <button class="seg-btn active" data-status-pill="" type="button">All</button>
+                  <button class="seg-btn" data-status-pill="pending" type="button">Pending</button>
+                  <button class="seg-btn" data-status-pill="assigned" type="button">Assigned</button>
+                  <button class="seg-btn" data-status-pill="delivered" type="button">Delivered</button>
+                </div>
+
+                <div class="select-wrap">
+                  <select id="sortFilter" aria-label="Sort deliveries">
+                    <option value="">Newest added</option>
+                    <option value="deliveryDate">Date: Earliest</option>
+                    <option value="-deliveryDate">Date: Latest</option>
+                  </select>
+                </div>
+
+                <button id="resetFiltersBtn" class="btn btn-text hidden" type="button">Reset</button>
+              </div>
+            </div>
+
+            <div id="deliveriesLoading" class="empty-state hidden">
+              <div class="spinner"></div>
+              <p>Loading deliveries&hellip;</p>
+            </div>
+
+            <div id="deliveriesEmpty" class="empty-state hidden">
+              <div class="empty-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m7.5 4.27 9 5.15" />
+                  <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                  <path d="m3.3 7 8.7 5 8.7-5" />
+                  <path d="M12 22V12" />
+                </svg>
+              </div>
+              <h3>No matching deliveries</h3>
+              <p>Adjust your search or status filter to view orders.</p>
+            </div>
+
+            <div id="deliveriesTableWrap" class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width: 36%">Route</th>
+                    <th style="width: 15%">Schedule</th>
+                    <th style="width: 12%">Status</th>
+                    <th style="width: 22%" id="riderColHeader">Rider</th>
+                    <th style="width: 15%" class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="deliveriesTableBody"></tbody>
+              </table>
+            </div>
+
+            <div id="tableFooter" class="table-footer">
+              <span id="tableCountText">0 deliveries</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Riders View -->
+        <section id="view-riders" class="hidden">
+          <div class="kpi-strip">
+            <div class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Active Fleet</span>
+                <span class="kpi-icon neutral">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                  </svg>
+                </span>
+              </div>
+              <strong id="fleetTotalRiders" class="kpi-value">0</strong>
+              <span class="kpi-foot">Registered riders</span>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Assigned Routes</span>
+                <span class="kpi-icon cobalt">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="6" cy="19" r="3" />
+                    <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" />
+                    <circle cx="18" cy="5" r="3" />
+                  </svg>
+                </span>
+              </div>
+              <strong id="fleetAssignedCount" class="kpi-value">0</strong>
+              <span class="kpi-foot">Across all riders</span>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">At Daily Cap</span>
+                <span class="kpi-icon crimson">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                    <path d="M12 9v4" />
+                    <path d="M12 17h.01" />
+                  </svg>
+                </span>
+              </div>
+              <strong id="fleetAtCapCount" class="kpi-value">0</strong>
+              <span class="kpi-foot">10 / 10 routes on a day</span>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Completed</span>
+                <span class="kpi-icon emerald">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                    <path d="m9 11 3 3L22 4" />
+                  </svg>
+                </span>
+              </div>
+              <strong id="fleetDeliveredCount" class="kpi-value">0</strong>
+              <span class="kpi-foot">Delivered by fleet</span>
+            </div>
+          </div>
+
+          <div id="ridersEmpty" class="surface-card empty-state hidden">
+            <div class="empty-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+              </svg>
+            </div>
+            <h3>No riders registered</h3>
+            <p>A dispatcher can add riders to start assigning daily routes.</p>
+          </div>
+
+          <div id="ridersGrid" class="riders-grid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Slide-Over Drawer: Single Delivery Detail -->
+  <div id="detailDrawer" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detailDrawerTitle">
+    <div class="drawer-sheet">
+      <div class="drawer-header">
+        <div class="drawer-title-row">
+          <h3 id="detailDrawerTitle">Delivery Details</h3>
+          <span id="detailRefBadge" class="mono-tag"></span>
+        </div>
+        <button id="closeDetailDrawer" class="icon-btn" type="button" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="detailDrawerBody" class="drawer-body"></div>
+      <div id="detailDrawerFooter" class="drawer-footer"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Create / Edit Delivery -->
+  <div id="deliveryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deliveryModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="deliveryModalTitle">New Delivery</h3>
+          <p class="modal-subtitle">Specify pickup, destination, and UTC schedule window.</p>
+        </div>
+        <button id="closeDeliveryModal" class="icon-btn" type="button" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="deliveryForm" class="form-stack">
+        <input id="deliveryEditId" type="hidden" />
+        <div class="field">
+          <label for="pickupAddress">Pickup address</label>
+          <input id="pickupAddress" type="text" placeholder="Central Warehouse, Koramangala" required />
+        </div>
+        <div class="field">
+          <label for="dropAddress">Drop address</label>
+          <input id="dropAddress" type="text" placeholder="Tech Park Gate 4, Whitefield" required />
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="deliveryDate">Schedule (UTC)</label>
+            <input id="deliveryDate" type="datetime-local" required />
+          </div>
+          <div class="field">
+            <label for="deliveryStatus">Status</label>
+            <div class="select-wrap full">
+              <select id="deliveryStatus">
+                <option value="pending">Pending</option>
+                <option value="assigned">Assigned</option>
+                <option value="delivered">Delivered</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="deliveryRiderSelect">Rider</label>
+          <div class="select-wrap full">
+            <select id="deliveryRiderSelect">
+              <option value="">Unassigned</option>
+            </select>
+          </div>
+          <span id="deliveryRiderHint" class="field-hint">Optional for pending orders. Required for assigned or delivered orders.</span>
+        </div>
+        <div class="modal-footer">
+          <button id="cancelDeliveryModal" class="btn btn-ghost" type="button">Cancel</button>
+          <button id="deliverySubmitBtn" class="btn btn-primary" type="submit">Create Delivery</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Create / Edit Rider -->
+  <div id="riderModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="riderModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="riderModalTitle">Add Rider</h3>
+          <p class="modal-subtitle">Riders are managed by the dispatcher and capped at 10 routes per day.</p>
+        </div>
+        <button id="closeRiderModal" class="icon-btn" type="button" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="riderForm" class="form-stack">
+        <input id="riderEditId" type="hidden" />
+        <div class="field">
+          <label for="riderName">Full name</label>
+          <input id="riderName" type="text" placeholder="Vikram Singh" required />
+        </div>
+        <div class="field">
+          <label for="riderPhone">Phone number</label>
+          <input id="riderPhone" type="text" placeholder="+91-9876500003" required />
+        </div>
+        <div class="field">
+          <label for="riderVehicle">Vehicle</label>
+          <input id="riderVehicle" type="text" placeholder="Cargo Van" required />
+        </div>
+        <div class="modal-footer">
+          <button id="cancelRiderModal" class="btn btn-ghost" type="button">Cancel</button>
+          <button id="riderSubmitBtn" class="btn btn-primary" type="submit">Add Rider</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Delete Confirmation -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-card modal-sm">
+      <div class="confirm-head">
+        <span class="confirm-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18" />
+            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+          </svg>
+        </span>
+        <div>
+          <h3 id="confirmModalTitle">Delete item?</h3>
+          <p id="confirmModalText" class="modal-subtitle">This action cannot be undone.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="confirmCancelBtn" class="btn btn-ghost" type="button">Cancel</button>
+        <button id="confirmAcceptBtn" class="btn btn-danger" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
