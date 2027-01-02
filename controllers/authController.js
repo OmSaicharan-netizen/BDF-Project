@@ -1,47 +1,16 @@
-const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
-const getExpectedRolePasskey = (role) =>
-  role === 'dispatcher'
-    ? process.env.DISPATCHER_PASSKEY
-    : process.env.RIDER_PASSKEY;
-
-const isPasskeyMatch = (provided, expected) => {
-  const providedBuf = Buffer.from(String(provided), 'utf8');
-  const expectedBuf = Buffer.from(String(expected), 'utf8');
-  if (providedBuf.length !== expectedBuf.length) {
-    return false;
-  }
-  return crypto.timingSafeEqual(providedBuf, expectedBuf);
-};
-
 /**
  * POST /api/auth/register
- * Registers a new user (dispatcher or rider) after verifying the role's
- * universal passkey from .env, then hashes their personal password with bcrypt.
+ * Registers a new user (dispatcher or rider) and hashes their password with bcrypt.
  */
 const register = async (req, res, next) => {
   try {
-    const { name, email, password, role, rolePasskey } = req.body;
+    const { name, email, password, role } = req.body;
     const normalizedEmail = email.trim().toLowerCase();
     const userRole = role || 'rider';
-
-    const expectedPasskey = getExpectedRolePasskey(userRole);
-    if (!expectedPasskey) {
-      return res.status(500).json({
-        success: false,
-        message: `${userRole === 'dispatcher' ? 'Dispatcher' : 'Rider'} passkey is not configured on the server`,
-      });
-    }
-
-    if (!isPasskeyMatch(rolePasskey.trim(), expectedPasskey)) {
-      return res.status(403).json({
-        success: false,
-        message: `Invalid ${userRole} passkey`,
-      });
-    }
 
     const existingUser = await User.findOne({ email: normalizedEmail });
     if (existingUser) {

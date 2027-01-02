@@ -310,8 +310,7 @@ body {
 }
 
 .input-with-icon input[type="password"],
-.input-with-icon input#loginPassword,
-.input-with-icon input#regPasskey {
+.input-with-icon input#loginPassword {
   padding-right: 38px;
 }
 

@@ -67,8 +67,6 @@ REST API for managing delivery orders, riders, and daily route assignments with 
    | `MONGO_URI` | MongoDB Atlas SRV connection string with database name | `mongodb+srv://delivery_app:<password>@<cluster>.mongodb.net/delivery_planner?retryWrites=true&w=majority` |
    | `JWT_SECRET` | Random hex string (32+ chars) for signing JWTs | `<generated-64-char-hex>` |
    | `JWT_EXPIRES_IN` | JWT lifetime | `1h` |
-   | `DISPATCHER_PASSKEY` | Universal passkey required to register a `dispatcher` | `<secret-passkey>` |
-   | `RIDER_PASSKEY` | Universal passkey required to register a `rider` | `<secret-passkey>` |
 
 4. **Seed sample data (optional, recommended for demoing the Data rule):**
    ```bash

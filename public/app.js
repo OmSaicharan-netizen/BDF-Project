@@ -917,21 +917,12 @@ const setAuthMode = (mode) => {
   el('registerForm').classList.toggle('hidden', !isRegister);
   el('authHeadingTitle').textContent = isRegister ? 'Create account' : 'Sign in';
   el('authHeadingSubtitle').textContent = isRegister
-    ? 'A valid role passkey is required to register as a dispatcher or rider.'
+    ? 'Create a dispatcher or rider account to access the dispatch workspace.'
     : 'Enter your credentials to access the dispatch workspace.';
-};
-
-const syncRegisterPasskeyLabel = () => {
-  const role = el('regRole').value;
-  const label = role === 'dispatcher' ? 'Dispatcher' : 'Rider';
-  el('regPasskeyLabel').textContent = `${label} passkey`;
-  el('regPasskey').placeholder = `Enter ${label.toLowerCase()} passkey`;
-  el('regPasskeyHint').textContent = `Required to register a ${label} account. Ask your administrator for the role passkey.`;
 };
 
 el('showLoginTab').addEventListener('click', () => setAuthMode('login'));
 el('showRegisterTab').addEventListener('click', () => setAuthMode('register'));
-el('regRole').addEventListener('change', syncRegisterPasskeyLabel);
 
 // Password visibility toggles
 const toggleVisibility = (inputId, btnId, iconId, kindLabel) => {
@@ -947,10 +938,6 @@ const toggleVisibility = (inputId, btnId, iconId, kindLabel) => {
 
 el('togglePasswordBtn').addEventListener('click', () => {
   toggleVisibility('loginPassword', 'togglePasswordBtn', 'eyeIcon', 'password');
-});
-
-el('togglePasskeyBtn').addEventListener('click', () => {
-  toggleVisibility('regPasskey', 'togglePasskeyBtn', 'passkeyEyeIcon', 'passkey');
 });
 
 // Quick fill demo accounts
@@ -1002,13 +989,11 @@ el('registerForm').addEventListener('submit', async (e) => {
         email: el('regEmail').value.trim(),
         password: el('regPassword').value,
         role: el('regRole').value,
-        rolePasskey: el('regPasskey').value,
       },
     });
     el('loginEmail').value = res.user.email;
     el('loginPassword').value = '';
     el('registerForm').reset();
-    syncRegisterPasskeyLabel();
     setAuthMode('login');
     showToast(`Account created as ${res.user.role}. Please sign in.`, 'success', 'Account ready');
   } catch (err) {

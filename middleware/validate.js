@@ -28,7 +28,7 @@ const validateObjectId = (paramName = 'id') => (req, res, next) => {
 };
 
 const validateRegister = (req, res, next) => {
-  const { name, email, password, role, rolePasskey } = req.body || {};
+  const { name, email, password, role } = req.body || {};
   const errors = [];
 
   if (!isNonEmptyString(name)) {
@@ -42,9 +42,6 @@ const validateRegister = (req, res, next) => {
   }
   if (role !== undefined && !VALID_ROLES.includes(role)) {
     errors.push('Role must be either dispatcher or rider');
-  }
-  if (!isNonEmptyString(rolePasskey)) {
-    errors.push('Role passkey is required to create an account');
   }
 
   if (errors.length > 0) {

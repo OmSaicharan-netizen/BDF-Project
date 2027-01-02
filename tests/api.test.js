@@ -7,8 +7,6 @@ const jwt = require('jsonwebtoken');
 
 process.env.JWT_SECRET = 'test_secret_key_for_delivery_planner_32chars';
 process.env.JWT_EXPIRES_IN = '1h';
-process.env.DISPATCHER_PASSKEY = 'TEST-DISPATCH-KEY';
-process.env.RIDER_PASSKEY = 'TEST-RIDER-KEY';
 
 const app = require('../app');
 const User = require('../models/User');
@@ -117,7 +115,6 @@ describe('Delivery Route Planner API', () => {
         email: 'Alex@Delivery.com',
         password: 'Password123',
         role: 'dispatcher',
-        rolePasskey: process.env.DISPATCHER_PASSKEY,
       },
     });
 
@@ -126,35 +123,6 @@ describe('Delivery Route Planner API', () => {
     assert.equal(res.body.user.role, 'dispatcher');
     assert.equal(res.body.user.password, undefined);
     assert.match(savedPayload.password, /^\$2[aby]\$10\$/);
-  });
-
-  it('POST /api/auth/register rejects missing or wrong role passkey', async () => {
-    const missingKeyRes = await request('POST', '/api/auth/register', {
-      body: {
-        name: 'Sam',
-        email: 'sam@delivery.com',
-        password: 'Password123',
-        role: 'dispatcher',
-      },
-    });
-    assert.equal(missingKeyRes.status, 400);
-
-    let createCalled = false;
-    stub(User, 'create', async () => {
-      createCalled = true;
-    });
-
-    const wrongKeyRes = await request('POST', '/api/auth/register', {
-      body: {
-        name: 'Sam',
-        email: 'sam@delivery.com',
-        password: 'Password123',
-        role: 'dispatcher',
-        rolePasskey: process.env.RIDER_PASSKEY,
-      },
-    });
-    assert.equal(wrongKeyRes.status, 403);
-    assert.equal(createCalled, false);
   });
 
   it('POST /api/auth/register returns 409 on duplicate email and 400 on invalid input', async () => {
@@ -171,7 +139,6 @@ describe('Delivery Route Planner API', () => {
         email: 'alex@delivery.com',
         password: 'Password123',
         role: 'rider',
-        rolePasskey: process.env.RIDER_PASSKEY,
       },
     });
     assert.equal(dupRes.status, 409);
